@@ -1,0 +1,104 @@
+// Schema Prisma per il gestionale gelateria PCTO
+// SQLite: database leggero, zero configurazione, ideale per prototipi
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// SQLite non supporta enum nativi Prisma — usiamo String con valori convenzionali:
+// role: "CASHIER" | "MANAGER"
+// paymentMethod: "CASH" | "CARD"
+
+// Utenti del sistema (login simulato con credenziali predefinite)
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  password  String   // In produzione usare hash bcrypt; qui simulato
+  name      String
+  role      String   @default("CASHIER") // CASHIER | MANAGER
+  createdAt DateTime @default(now())
+  sales     Sale[]
+}
+
+// Categorie prodotti (Gelati, Bevande, Dolci, etc.)
+model Category {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  color     String    @default("#d946ef") // Colore badge UI
+  products  Product[]
+  createdAt DateTime  @default(now())
+}
+
+// Prodotti in inventario
+model Product {
+  id           String      @id @default(cuid())
+  name         String
+  description  String?
+  imageUrl     String?
+  price        Float       // Prezzo unitario in EUR
+  basePrice    Float       @default(0) // Prezzo originale prima di eventuali sconti
+  quantity     Int         @default(0) // Quantità disponibile in magazzino
+  minQuantity  Int         @default(5) // Soglia riordino (funzionalità avanzata)
+  expiresAt    DateTime?   // Data di scadenza per il modulo Spreco Zero
+  inventoryDate DateTime   @default(now()) // Data di ingresso in inventario / fine turno
+  wasteZeroDiscountPercent Int @default(0) // Sconto corrente applicato dal modulo Spreco Zero
+  wasteZeroDiscountActive Boolean @default(false)
+  categoryId   String
+  category     Category    @relation(fields: [categoryId], references: [id])
+  saleItems    SaleItem[]
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([categoryId])
+  @@index([expiresAt])
+  @@index([inventoryDate])
+}
+
+// Registro attività per audit e tracciabilità delle operazioni importanti
+model ActivityLog {
+  id         String   @id @default(cuid())
+  createdAt  DateTime @default(now())
+  actorName  String
+  actorRole  String
+  actionType String
+  details    String
+  entityType String?
+  entityId   String?
+
+  @@index([createdAt])
+  @@index([actorName])
+  @@index([actionType])
+}
+
+// Vendita completata (transazione simulata)
+model Sale {
+  id            String        @id @default(cuid())
+  total         Float         // Totale vendita in EUR
+  paymentMethod String // CASH | CARD — pagamento simulato
+  cashierId     String
+  cashier       User          @relation(fields: [cashierId], references: [id])
+  items         SaleItem[]
+  createdAt     DateTime      @default(now())
+
+  @@index([cashierId])
+  @@index([createdAt])
+}
+
+// Riga singola di una vendita (prodotto + quantità al momento della vendita)
+model SaleItem {
+  id        String  @id @default(cuid())
+  saleId    String
+  sale      Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  unitPrice Float   // Prezzo al momento della vendita (storico)
+
+  @@index([saleId])
+  @@index([productId])
+}

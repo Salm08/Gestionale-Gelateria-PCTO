@@ -1,0 +1,157 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/**
+ * Stili globali — design system gelateria gestionale.
+ * Variabili CSS per tema chiaro/scuro con transizioni fluide.
+ */
+@layer base {
+  :root {
+    --background: 250 250 252;
+    --foreground: 15 23 42;
+    --card: 255 255 255;
+    --card-foreground: 15 23 42;
+    --border: 226 232 240;
+    --muted: 241 245 249;
+    --muted-foreground: 100 116 139;
+    --primary: 192 38 211;
+    --primary-foreground: 255 255 255;
+    --success: 34 197 94;
+    --warning: 234 179 8;
+    --danger: 239 68 68;
+  }
+
+  .dark {
+    --background: 15 23 42;
+    --foreground: 248 250 252;
+    --card: 30 41 59;
+    --card-foreground: 248 250 252;
+    --border: 51 65 85;
+    --muted: 30 41 59;
+    --muted-foreground: 148 163 184;
+    --primary: 217 70 239;
+    --primary-foreground: 255 255 255;
+  }
+
+  * {
+    @apply border-[rgb(var(--border))];
+  }
+
+  body {
+    @apply bg-[rgb(var(--background))] text-[rgb(var(--foreground))] antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  /* Scrollbar personalizzata */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-slate-300 dark:bg-slate-600;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply rounded-xl border bg-[rgb(var(--card))] shadow-sm backdrop-blur-sm
+           transition-all duration-300 hover:shadow-md;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg
+           bg-brand-600 px-4 py-2 text-sm font-medium text-white
+           transition-all duration-200 hover:bg-brand-700
+           active:scale-95 disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg
+           border border-[rgb(var(--border))] bg-[rgb(var(--card))] px-4 py-2
+           text-sm font-medium transition-all duration-200
+           hover:bg-[rgb(var(--muted))] active:scale-95;
+  }
+
+  .input-field {
+    @apply w-full rounded-lg border border-[rgb(var(--border))]
+           bg-[rgb(var(--background))] px-3 py-2 text-sm
+           transition-colors duration-200
+           focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20;
+  }
+
+  .badge-low-stock {
+    @apply inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5
+           text-xs font-medium text-red-700 animate-pulse-soft
+           dark:bg-red-900/30 dark:text-red-400;
+  }
+
+  /* Mobile / touch helpers */
+  .touch-manipulation {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Common touch-friendly sizes */
+  .min-h-11 { min-height: 44px; }
+  .min-h-40 { min-height: 160px; }
+
+  /* Product card adjustments on very small screens */
+  @media (max-width: 640px) {
+    .glass-card { padding: 0.9rem; }
+    .input-field { padding: 0.6rem 0.75rem; }
+    .btn-primary, .btn-secondary { padding: 0.55rem 0.9rem; }
+    .badge-low-stock { padding: 0.25rem 0.5rem; font-size: 11px; }
+  }
+
+  /* Ensure floating cart button is visible and tappable */
+  .floating-cart-button {
+    position: fixed;
+    right: 1rem;
+    bottom: 1.25rem;
+    z-index: 60;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 9999px;
+    box-shadow: 0 10px 30px rgba(16,24,40,0.15);
+    background: rgb(var(--primary));
+    color: rgb(var(--primary-foreground));
+  }
+
+  @media print {
+    body {
+      background: white !important;
+    }
+
+    body * {
+      visibility: hidden !important;
+    }
+
+    .receipt-printable,
+    .receipt-printable * {
+      visibility: visible !important;
+    }
+
+    .receipt-printable {
+      position: fixed !important;
+      inset: 0 !important;
+      margin: 0 auto !important;
+      width: 80mm !important;
+      max-width: 80mm !important;
+      box-shadow: none !important;
+      border: 0 !important;
+      background: white !important;
+      color: black !important;
+    }
+
+    .receipt-no-print {
+      display: none !important;
+    }
+  }
+}
